@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rate hari ini</title>
+
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg,
+                #ffd1dc,
+                #fff7ae,
+                #c8e7ff,
+                #ffe4b5,
+                #e0bbff
+            );
+            background-size: 500% 500%;
+            animation: pastelMove 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            text-align: center;
+            color: #444;
+            overflow: hidden;
+        }
+
+        @keyframes pastelMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1 {
+            font-size: 45px;
+            margin-bottom: 10px;
+            color: #ff6fa5;
+            text-shadow: 0 0 10px #ffffffaa;
+        }
+
+        #counter {
+            font-size: 90px;
+            font-weight: bold;
+            color: white;
+            padding: 20px 50px;
+            border-radius: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 20px #ffb3d9;
+            transition: 0.4s;
+        }
+
+        #counter.bump {
+            transform: scale(1.2);
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        #counter.shake {
+            animation: shake 0.3s;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 22px;
+            margin: 8px;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: 0.25s;
+        }
+
+        #btnPlus { background: #ff6fa5; box-shadow: 0 0 10px #ff8fc0; }
+        #btnMinus { background: #6fa8ff; box-shadow: 0 0 10px #93c2ff; }
+        #btnReset { background: #ffd36f; box-shadow: 0 0 10px #ffe29e; color: #fff; }
+        #toggleMode { background: #b79dff; box-shadow: 0 0 10px #d6c4ff; }
+
+        button:hover {
+            transform: scale(1.15);
+            filter: brightness(1.1);
+        }
+
+        .dark {
+            background: #000 !important;
+            animation: none;
+            color: #fff;
+            position: relative;
+        }
+
+        .dark::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            pointer-events: none;
+            box-shadow:
+                20vw 10vh #fff,
+                40vw 30vh #fff,
+                60vw 20vh #fff,
+                80vw 50vh #fff,
+                10vw 70vh #fff,
+                50vw 80vh #fff,
+                30vw 40vh #fff,
+                70vw 60vh #fff,
+                90vw 30vh #fff,
+                25vw 85vh #fff;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            from { opacity: 0.3; }
+            to { opacity: 1; }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: red;
+            border-radius: 50%;
+            top: -20px;
+            left: 50%;
+            opacity: 0.8;
+            animation: fall 2s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(120vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        .shooting-star {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 80px;
+            background: linear-gradient(to bottom, white, transparent);
+            opacity: 0.8;
+            transform: rotate(45deg);
+            pointer-events: none;
+            animation: shoot 1s linear forwards;
+        }
+
+        @keyframes shoot {
+            from { transform: translate(-10vw, -10vh) rotate(45deg); opacity: 1; }
+            to { transform: translate(100vw, 100vh) rotate(45deg); opacity: 0; }
+        }
+
+        .firework {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: explode 800ms ease-out forwards;
+        }
+
+        @keyframes explode {
+            from { transform: scale(0.2); opacity: 1; }
+            to { transform: scale(1.8); opacity: 0; }
+        }
+
+.blink { animation: blinkBg 0.4s infinite alternate; }
+@keyframes blinkBg {
+    from { background-color: #ffcaca; }
+    to { background-color: #ff7b7b; }
+}
+
+</style>
+</head>
+<body>
+
+    <h1>Rate hari ini!</h1>
+
+    <div id="counter">0</div>
+
+    <div>
+        <button id="btnPlus">+</button>
+        <button id="btnMinus">-</button>
+        <button id="btnReset">Reset</button>
+    </div>
+
+    <button id="toggleMode">Dark Mode</button>
+
+    <script>
+        let counter = 0;
+
+        const counterDisplay = document.getElementById("counter");
+        const btnPlus = document.getElementById("btnPlus");
+        const btnMinus = document.getElementById("btnMinus");
+        const btnReset = document.getElementById("btnReset");
+        const toggleMode = document.getElementById("toggleMode");
+        const body = document.body;
+
+        const pastelColors = [
+            "#ff9ecb", "#ffc8dd", "#cdb4db", "#bde0fe",
+            "#a2d2ff", "#fde2e4", "#fad2e1", "#e2ece9",
+            "#bee1e6", "#fdfd96", "#ffdac1", "#e4c1f9"
+        ];
+
+        let colorIndex = 0;
+
+        function updateCounter() {
+            counterDisplay.textContent = counter;
+
+            counterDisplay.classList.add("bump");
+            counterDisplay.classList.add("shake");
+
+            setTimeout(() => {
+                counterDisplay.classList.remove("bump");
+                counterDisplay.classList.remove("shake");
+            }, 300);
+        }
+
+        function launchConfetti() {
+            for (let i = 0; i < 40; i++) {
+                const conf = document.createElement("div");
+                conf.classList.add("confetti");
+
+                conf.style.left = Math.random() * 100 + "vw";
+                conf.style.background = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+                conf.style.width = conf.style.height = (8 + Math.random() * 10) + "px";
+
+                document.body.appendChild(conf);
+
+                setTimeout(() => conf.remove(), 2000);
+            }
+        }
+
+        btnPlus.addEventListener("click", function () {
+            counter++;
+            updateCounter();
+            counterDisplay.style.background = pastelColors[colorIndex];
+            colorIndex = (colorIndex + 1) % pastelColors.length;
+        });
+
+        btnMinus.addEventListener("click", function () {
+            counter--;
+            updateCounter();
+        });
+
+        btnReset.addEventListener("click", function () {
+            counter = 0;
+            updateCounter();
+            launchConfetti(); 
+        });
+
+        toggleMode.addEventListener("click", function () {
+            body.classList.toggle("dark");
+            toggleMode.textContent =
+                body.classList.contains("dark") ? "Light Mode" : "Dark Mode";
+        });
+        function spawnShootingStar() {
+            const star = document.createElement("div");
+            star.classList.add("shooting-star");
+
+            star.style.left = Math.random() * 100 + "vw";
+            star.style.top = Math.random() * 20 + "vh";
+
+            document.body.appendChild(star);
+            setTimeout(() => star.remove(), 1000);
+        }
+
+        setInterval(() => {
+            if (body.classList.contains("dark")) {
+                spawnShootingStar();
+            }
+        }, 2500);
+
+        function launchFireworks() {
+            for (let i = 0; i < 15; i++) {
+                const fw = document.createElement("div");
+                fw.classList.add("firework");
+
+                const size = 6 + Math.random() * 8;
+                fw.style.width = size + "px";
+                fw.style.height = size + "px";
+
+                fw.style.background = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+
+                const x = counterDisplay.offsetLeft + counterDisplay.offsetWidth / 2;
+                const y = counterDisplay.offsetTop + counterDisplay.offsetHeight / 2;
+
+                fw.style.left = x + (Math.random() * 200 - 100) + "px";
+                fw.style.top = y + (Math.random() * 200 - 100) + "px";
+
+                document.body.appendChild(fw);
+                setTimeout(() => fw.remove(), 800);
+            }
+        }
+
+        function checkFireworks() {
+            if (counter !== 0 && counter % 10 === 0) {
+                launchFireworks();
+            }
+        }
+
+        const originalUpdate = updateCounter;
+        updateCounter = function() {
+            originalUpdate();
+            checkFireworks();
+        }
+
+        const LIMIT = 50; 
+
+        const warnBox = document.createElement("div");
+        warnBox.style.position = "fixed";
+        warnBox.style.bottom = "30px";
+        warnBox.style.padding = "15px 25px";
+        warnBox.style.background = "#ff6fa5";
+        warnBox.style.color = "white";
+        warnBox.style.fontSize = "22px";
+        warnBox.style.borderRadius = "15px";
+        warnBox.style.boxShadow = "0 0 15px #ff9ecb";
+        warnBox.style.display = "none";
+        warnBox.style.fontWeight = "bold";
+        warnBox.style.zIndex = "999";
+        document.body.appendChild(warnBox);
+
+        function showWarning(msg) {
+            warnBox.textContent = msg;
+            warnBox.style.display = "block";
+
+            body.classList.add("blink-bg");
+            setTimeout(() => body.classList.remove("blink-bg"), 800);
+
+            setTimeout(() => {
+                warnBox.style.display = "none";
+            }, 1800);
+        }
+
+        const originalUpdateCounter = updateCounter;
+        updateCounter = function() {
+            originalUpdateCounter();
+
+            if (counter > LIMIT) {
+                const jokes = [
+                    "deh banyaknya",
+                    "limit mi eh!",
+                    "weits pelan-pelan sodara",
+                    "sudahi mi kesian",
+                    "tetap ki loh"
+                ];
+                showWarning(jokes[Math.floor(Math.random() * jokes.length)]);
+            }
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes blink {
+                0% { filter: brightness(1); }
+                50% { filter: brightness(2); }
+                100% { filter: brightness(1); }
+            }
+            .blink-bg { animation: blink 0.8s ease; }
+        `;
+        document.head.appendChild(style);
+
+let limit = 50;
+
+function checkLimit() {
+    const wrapper = document.querySelector('.counter-wrapper');
+    const warning = document.getElementById('warning');
+
+    if (count > limit) {
+        wrapper.classList.add('blink');
+        warning.style.display = 'block';
+        warning.textContent = 'sudahi mi nda si';
+    } else {
+        wrapper.classList.remove('blink');
+        warning.style.display = 'none';
+    }
+}
+
+const originalIncrement = increment;
+const originalDecrement = decrement;
+
+increment = function() {
+    originalIncrement();
+    checkLimit();
+};
+
+decrement = function() {
+    originalDecrement();
+    checkLimit();
+};
+
+</script>
+
+</body>
+</html>
